@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mini Hyrox 🏋️</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mini Hyrox">
+<meta name="theme-color" content="#080808">
+<link rel="manifest" id="pwa-manifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080808;
+  --s1: #111;
+  --s2: #181818;
+  --s3: #222;
+  --border: #282828;
+  --accent: #f5e030;
+  --blue: #38bdf8;
+  --text: #f0f0f0;
+  --muted: #444;
+  --muted2: #777;
+  --green: #4ade80;
+  --red: #ff4444;
+  --font-d: 'Bebas Neue','Arial Narrow',Arial,sans-serif;
+  --font-m: 'DM Mono','Courier New',monospace;
+  --font-b: 'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --r: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{max-width:430px;margin:0 auto}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+
+/* ── SETUP ── */
+#setup{justify-content:flex-start;overflow-y:auto}
+.setup-grid{position:fixed;inset:0;max-width:430px;margin:0 auto;
+  background:repeating-linear-gradient(0deg,transparent,transparent 39px,var(--border) 40px),
+             repeating-linear-gradient(90deg,transparent,transparent 39px,var(--border) 40px);
+  opacity:.25;pointer-events:none}
+.setup-inner{position:relative;z-index:1;padding:44px 24px 40px}
+.logo-line{font-family:var(--font-d);font-size:80px;line-height:.88;color:var(--accent);
+  text-shadow:5px 5px 0 rgba(0,0,0,.6);letter-spacing:3px}
+.logo-sub{font-size:12px;letter-spacing:5px;text-transform:uppercase;color:var(--muted2);margin-bottom:36px;margin-top:6px}
+.form-label{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--muted2);display:block;margin-bottom:8px}
+.form-group{margin-bottom:22px}
+.arow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.badge{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-size:17px;flex-shrink:0}
+.b1{background:var(--accent);color:#000}
+.b2{background:#8a8a8a;color:#000}
+.b3{background:#9b5524;color:#fff}
+input[type=text],input[type=date]{
+  width:100%;padding:12px 14px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-family:var(--font-b);font-size:16px;
+  font-weight:700;outline:none;transition:border-color .2s;-webkit-appearance:none}
+input:focus{border-color:var(--accent)}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.4)}
+.btn-start-event{
+  width:100%;padding:18px;background:var(--accent);color:#000;border:none;
+  border-radius:var(--r);font-family:var(--font-d);font-size:30px;letter-spacing:3px;
+  cursor:pointer;transition:transform .1s,opacity .1s;margin-top:4px;
+  box-shadow:0 4px 20px rgba(245,224,48,.25)}
+.btn-start-event:active{transform:scale(.97);opacity:.9}
+.info-box{margin-top:20px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.info-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-bottom:10px}
+.info-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-icon{font-size:16px;width:24px;text-align:center;flex-shrink:0}
+.info-seg{flex:1;font-size:13px;font-weight:700}
+.info-detail{font-size:11px;color:var(--muted2)}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;background:var(--s1);border-top:1px solid var(--border);
+  display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nbtn{
+  flex:1;padding:12px 8px;background:none;border:none;color:var(--muted2);
+  font-family:var(--font-b);font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:color .2s}
+.nbtn.active{color:var(--accent)}
+.nbtn svg{width:20px;height:20px}
+
+/* ── RACE SCREEN ── */
+#race{padding-bottom:70px}
+.race-hdr{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between}
+.race-title{font-family:var(--font-d);font-size:22px;color:var(--accent);letter-spacing:1px}
+.race-date{font-size:11px;color:var(--muted2);letter-spacing:2px}
+.tabs{display:flex;padding:14px 20px 0;gap:0}
+.tab{
+  flex:1;padding:10px 6px;background:var(--s2);border:1.5px solid var(--border);
+  color:var(--muted2);font-family:var(--font-b);font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;cursor:pointer;transition:all .2s;
+  text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab:first-child{border-radius:var(--r) 0 0 var(--r)}
+.tab:last-child{border-radius:0 var(--r) var(--r) 0}
+.tab.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.tab.tdone{background:var(--green);color:#000;border-color:var(--green)}
+.timer-wrap{padding:22px 20px 0;text-align:center}
+.timer-big{
+  font-family:var(--font-m);font-size:68px;font-weight:500;letter-spacing:-3px;
+  line-height:1;color:var(--text);transition:color .3s}
+.timer-big.trun{color:var(--accent)}
+.timer-big.tdone{color:var(--green)}
+.timer-lbl{font-size:10px;text-transform:uppercase;letter-spacing:4px;color:var(--muted2);margin-top:4px;margin-bottom:14px}
+.pbar{height:3px;background:var(--border);border-radius:2px;margin:0 20px 14px;overflow:hidden}
+.pfill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.cur-seg{
+  margin:0 20px 14px;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.cur-seg.run-type{border-color:var(--blue)}
+.cur-seg.station-type{border-color:var(--accent)}
+.cseg-num{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--muted2);margin-bottom:3px}
+.cseg-name{font-family:var(--font-d);font-size:26px;letter-spacing:1px;line-height:1;margin-bottom:2px}
+.cseg-detail{font-size:12px;color:var(--muted2)}
+.cseg-icon{font-size:30px}
+.done-banner{
+  margin:0 20px 14px;background:var(--green);color:#000;text-align:center;
+  padding:14px;border-radius:var(--r);font-family:var(--font-d);font-size:22px;letter-spacing:2px}
+.ctrls{display:flex;gap:10px;padding:0 20px 14px}
+.btn-go{
+  flex:1;padding:18px;background:var(--accent);color:#000;border:none;border-radius:var(--r);
+  font-family:var(--font-d);font-size:26px;letter-spacing:2px;cursor:pointer;
+  transition:transform .1s;box-shadow:0 4px 16px rgba(245,224,48,.2)}
+.btn-go:active{transform:scale(.96)}
+.btn-go.finish{background:var(--green);box-shadow:0 4px 16px rgba(74,222,128,.2)}
+.btn-pp{
+  width:58px;padding:18px;background:var(--s2);color:var(--text);border:1.5px solid var(--border);
+  border-radius:var(--r);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:transform .1s}
+.btn-pp:active{transform:scale(.96)}
+.btn-rst{
+  flex:1;padding:18px;background:var(--s2);color:var(--muted2);border:1.5px solid var(--border);
+  border-radius:var(--r);font-family:var(--font-d);font-size:20px;letter-spacing:2px;cursor:pointer}
+.splits-sec{padding:0 20px 20px}
+.splits-hdr{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--muted2);margin-bottom:10px}
+.splits-list{display:flex;flex-direction:column;gap:6px}
+.sitem{
+  display:flex;align-items:center;gap:10px;background:var(--s2);
+  border:1.5px solid var(--border);border-radius:8px;padding:10px 14px}
+.sitem.run-type{border-left:3px solid var(--blue)}
+.sitem.station-type{border-left:3px solid var(--accent)}
+.snum{font-size:11px;color:var(--muted);width:18px;text-align:center;flex-shrink:0}
+.sname{font-size:14px;font-weight:700;line-height:1.2}
+.sdetail{font-size:10px;color:var(--muted2)}
+.st{font-family:var(--font-m);font-size:14px;color:var(--text);text-align:right}
+.stc{font-family:var(--font-m);font-size:10px;color:var(--muted2);text-align:right}
+
+/* ── RESULTS ── */
+#results{padding-bottom:80px}
+.screen-hdr{padding:20px 20px 0}
+.screen-title{font-family:var(--font-d);font-size:38px;letter-spacing:2px;color:var(--accent)}
+.screen-sub{font-size:11px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:130px;padding:0 20px;margin-bottom:20px}
+.pspot{flex:1;border-radius:var(--r) var(--r) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px}
+.pspot.p1{background:linear-gradient(to top,#9a7800,#f5e030);height:100%}
+.pspot.p2{background:linear-gradient(to top,#444,#888);height:75%}
+.pspot.p3{background:linear-gradient(to top,#5a2200,#9b5524);height:55%}
+.pmed{font-size:22px}
+.pname{font-family:var(--font-d);font-size:16px;color:#000;margin:3px 0 1px;text-align:center;padding:0 4px;line-height:1.1}
+.ptime{font-family:var(--font-m);font-size:11px;color:rgba(0,0,0,.65)}
+.rtable{width:100%;border-collapse:collapse;margin:0 0 16px}
+.rtable th{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted2);
+  padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.rtable td{padding:12px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700}
+.tcol{font-family:var(--font-m);text-align:right;color:var(--accent)}
+.tcol.na{color:var(--muted2);font-size:12px}
+.exbtn{
+  background:none;border:1px solid var(--border);color:var(--muted2);
+  font-size:10px;padding:4px 10px;border-radius:20px;cursor:pointer;
+  font-family:var(--font-b);letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.exbtn:hover{border-color:var(--accent);color:var(--accent)}
+.xpanded{display:none}
+.xpanded.open{display:block}
+.btn-save{
+  width:100%;padding:16px;background:var(--green);color:#000;border:none;
+  border-radius:var(--r);font-family:var(--font-d);font-size:24px;letter-spacing:2px;
+  cursor:pointer;margin-bottom:10px;transition:transform .1s}
+.btn-save:active{transform:scale(.97)}
+.btn-new2{
+  width:100%;padding:14px;background:var(--s2);color:var(--muted2);
+  border:1.5px solid var(--border);border-radius:var(--r);
+  font-family:var(--font-d);font-size:20px;letter-spacing:2px;cursor:pointer}
+
+/* ── HISTORY ── */
+#history{padding-bottom:80px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted2)}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.hcard{
+  background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:16px;margin-bottom:12px;cursor:pointer;transition:border-color .2s}
+.hcard:hover{border-color:var(--accent)}
+.hdate{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--muted2);margin-bottom:10px}
+.hath{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.hath:last-child{margin-bottom:0}
+.hath-name{font-size:16px;font-weight:800}
+.hath-time{font-family:var(--font-m);font-size:13px;color:var(--muted2)}
+.hath.r1 .hath-name{color:var(--accent)}
+.btn-del{
+  float:right;background:none;border:none;color:var(--red);
+  font-size:16px;cursor:pointer;padding:2px 4px;opacity:.6;transition:opacity .2s}
+.btn-del:hover{opacity:1}
+.hcard-footer{
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--border);
+  font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+/* ── MODAL ── */
+.moverlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);
+  z-index:200;padding:20px;overflow-y:auto}
+.moverlay.open{display:flex;align-items:flex-start;justify-content:center}
+.mbox{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:16px;width:100%;max-width:390px;padding:24px;margin:auto}
+.mtitle{font-family:var(--font-d);font-size:30px;color:var(--accent);margin-bottom:2px}
+.msub{font-size:11px;color:var(--muted2);letter-spacing:3px;margin-bottom:20px}
+.mclose{
+  float:right;background:none;border:none;color:var(--muted2);
+  font-size:26px;cursor:pointer;margin-top:-4px}
+
+/* ── MINI SPLITS TABLE ── */
+.ms-wrap{padding:4px 0}
+.ms-row{
+  display:flex;align-items:center;gap:10px;padding:7px 16px;
+  border-bottom:1px solid var(--border)}
+.ms-row:last-child{border-bottom:none}
+.ms-n{width:18px;font-size:11px;color:var(--muted);flex-shrink:0}
+.ms-info{flex:1}
+.ms-name{font-size:13px;font-weight:700;line-height:1.2}
+.ms-det{font-size:10px;color:var(--muted2)}
+.ms-t{text-align:right}
+.ms-seg{font-family:var(--font-m);font-size:13px}
+.ms-cum{font-family:var(--font-m);font-size:10px;color:var(--muted2)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ SETUP ═══════════════════ -->
+<div id="setup" class="screen active">
+  <div class="setup-grid"></div>
+  <div class="setup-inner">
+    <div class="logo-line">MINI<br>HYROX</div>
+    <div class="logo-sub">Casero Edition · 3 Atletas</div>
+
+    <div class="form-group">
+      <label class="form-label">📅 Fecha del evento</label>
+      <input type="date" id="ev-date">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">👥 Participantes</label>
+      <div class="arow"><div class="badge b1">1</div><input type="text" id="n0" placeholder="Participante 1" maxlength="18"></div>
+      <div class="arow"><div class="badge b2">2</div><input type="text" id="n1" placeholder="Participante 2" maxlength="18"></div>
+      <div class="arow"><div class="badge b3">3</div><input type="text" id="n2" placeholder="Participante 3" maxlength="18"></div>
+    </div>
+
+    <button class="btn-start-event" onclick="startEvent()">⚡ COMENZAR</button>
+
+    <div class="info-box" style="margin-top:24px">
+      <div class="info-title">📋 Las 8 estaciones — Media Hyrox</div>
+      <div class="info-row"><div class="info-icon">🎿</div><div><div class="info-seg">SkiErg</div><div class="info-detail">7 kg/polea · 60 reps</div></div></div>
+      <div class="info-row"><div class="info-icon">💪</div><div><div class="info-seg">Sled Push</div><div class="info-detail">100 kg + mesa · 25 m</div></div></div>
+      <div class="info-row"><div class="info-icon">🔗</div><div><div class="info-seg">Sled Pull</div><div class="info-detail">80–100 kg + mesa · 25 m</div></div></div>
+      <div class="info-row"><div class="info-icon">🐸</div><div><div class="info-seg">Burpee Broad Jump</div><div class="info-detail">20 reps</div></div></div>
+      <div class="info-row"><div class="info-icon">🚣</div><div><div class="info-seg">Remo</div><div class="info-detail">30 kg · 60 reps</div></div></div>
+      <div class="info-row"><div class="info-icon">🧳</div><div><div class="info-seg">Farmers Carry</div><div class="info-detail">2×20 kg · ~100 m</div></div></div>
+      <div class="info-row"><div class="info-icon">🥊</div><div><div class="info-seg">Sandbag Lunges</div><div class="info-detail">20 kg · ~50 m</div></div></div>
+      <div class="info-row"><div class="info-icon">🏀</div><div><div class="info-seg">Wall Balls</div><div class="info-detail">10 kg · 50 reps</div></div></div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted2)">
+        🚀 Salidas: Atleta 1 → 0:00 · Atleta 2 → 6:00 · Atleta 3 → 12:00
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ RACE ═══════════════════ -->
+<div id="race" class="screen">
+  <div class="race-hdr">
+    <div class="race-title">MINI HYROX</div>
+    <div class="race-date" id="r-date"></div>
+  </div>
+  <div class="tabs" id="tabs-wrap"></div>
+  <div id="race-body"></div>
+  <nav class="bnav">
+    <button class="nbtn active" data-nav="race" onclick="showScreen('race')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Carrera
+    </button>
+    <button class="nbtn" data-nav="results" onclick="showScreen('results')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Resultados
+    </button>
+    <button class="nbtn" data-nav="history" onclick="showScreen('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Historial
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════════ RESULTS ═══════════════════ -->
+<div id="results" class="screen">
+  <div class="screen-hdr">
+    <div class="screen-title">RESULTADOS</div>
+    <div class="screen-sub" id="res-sub">—</div>
+  </div>
+  <div id="res-body" style="padding:0 20px 20px"></div>
+  <nav class="bnav">
+    <button class="nbtn" data-nav="race" onclick="showScreen('race')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Carrera
+    </button>
+    <button class="nbtn active" data-nav="results" onclick="showScreen('results')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Resultados
+    </button>
+    <button class="nbtn" data-nav="history" onclick="showScreen('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Historial
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════════ HISTORY ═══════════════════ -->
+<div id="history" class="screen">
+  <div class="screen-hdr">
+    <div class="screen-title">HISTORIAL</div>
+    <div class="screen-sub">Marcas personales</div>
+  </div>
+  <div id="hist-body" style="padding:0 20px 20px"></div>
+  <nav class="bnav">
+    <button class="nbtn" data-nav="race" onclick="showScreen('race')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Carrera
+    </button>
+    <button class="nbtn" data-nav="results" onclick="showScreen('results')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Resultados
+    </button>
+    <button class="nbtn active" data-nav="history" onclick="showScreen('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Historial
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════════ MODAL ═══════════════════ -->
+<div class="moverlay" id="movl" onclick="closeMod(event)">
+  <div class="mbox" id="mbox"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────
+const SEGS = [
+  {name:'Carrera 1',         type:'run',     detail:'600m · 3 vueltas',       icon:'🏃'},
+  {name:'SkiErg',            type:'station', detail:'7 kg/polea · 60 reps',     icon:'🎿'},
+  {name:'Carrera 2',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Sled Push',         type:'station', detail:'100 kg + mesa · 25 m',     icon:'💪'},
+  {name:'Carrera 3',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Sled Pull',         type:'station', detail:'80–100 kg + mesa · 25 m',  icon:'🔗'},
+  {name:'Carrera 4',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Burpee Broad Jump', type:'station', detail:'20 reps',                 icon:'🐸'},
+  {name:'Carrera 5',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Remo',              type:'station', detail:'30 kg · 60 reps',          icon:'🚣'},
+  {name:'Carrera 6',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Farmers Carry',     type:'station', detail:'2×20 kg · ~100 m',        icon:'🧳'},
+  {name:'Carrera 7',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Sandbag Lunges',    type:'station', detail:'20 kg · ~50 m',           icon:'🥊'},
+  {name:'Carrera 8',         type:'run',     detail:'600m',                    icon:'🏃'},
+  {name:'Wall Balls',        type:'station', detail:'10 kg · 50 reps',         icon:'🏀'},
+];
+const TOTAL = SEGS.length; // 16
+
+let S = { date:'', athletes:[], cur:0 };
+let ticker = null;
+
+// ─── HELPERS ────────────────────────────────────
+function elapsed(a) {
+  return a.running && a.t0 ? a.ms + (Date.now() - a.t0) : a.ms;
+}
+
+function fmt(ms, sh) {
+  const s = Math.floor(ms/1000), m = Math.floor(s/60), sec = s%60;
+  const base = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  return sh ? base : base+'.'+Math.floor((ms%1000)/100);
+}
+
+function fmtDate(d) {
+  if(!d) return '';
+  const [y,m,dy] = d.split('-');
+  return dy+' '+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][+m-1]+' '+y;
+}
+
+function makeAth(name) {
+  return {name: name.trim()||'Atleta', ms:0, t0:null, running:false, splits:[], done:false};
+}
+
+// ─── SETUP ──────────────────────────────────────
+function startEvent() {
+  S.date = document.getElementById('ev-date').value;
+  S.athletes = [
+    makeAth(document.getElementById('n0').value||'Atleta 1'),
+    makeAth(document.getElementById('n1').value||'Atleta 2'),
+    makeAth(document.getElementById('n2').value||'Atleta 3'),
+  ];
+  S.cur = 0;
+  document.getElementById('r-date').textContent = fmtDate(S.date);
+  rebuildTabs(); renderRace();
+  showScreen('race');
+  if(ticker) clearInterval(ticker);
+  ticker = setInterval(tick, 100);
+}
+
+// ─── SCREENS ────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('active', b.dataset.nav===name));
+  if(name==='results') renderResults();
+  if(name==='history') renderHistory();
+  window.scrollTo(0,0);
+}
+
+// ─── TABS ────────────────────────────────────────
+function rebuildTabs() {
+  document.getElementById('tabs-wrap').innerHTML = S.athletes.map((a,i) =>
+    `<button class="tab ${i===S.cur?'active':''} ${a.done?'tdone':''}" onclick="switchAth(${i})">
+      ${a.name}${a.done?' ✓':a.splits.length>0?' ('+a.splits.length+'/16)':''}
+    </button>`
+  ).join('');
+}
+
+function switchAth(i) {
+  S.cur = i; rebuildTabs(); renderRace(); window.scrollTo(0,0);
+}
+
+// ─── RACE RENDER ─────────────────────────────────
+function renderRace() {
+  const i = S.cur, a = S.athletes[i];
+  const sc = a.splits.length, el = elapsed(a), isDone = a.done, isRun = a.running;
+  const hasStarted = el>0||isRun;
+  const seg = sc < TOTAL ? SEGS[sc] : null;
+  const prog = (sc/TOTAL)*100;
+  let h = '';
+
+  // timer
+  h += `<div class="timer-wrap">
+    <div class="timer-big ${isRun?'trun':isDone?'tdone':''}" id="td-${i}">${fmt(el)}</div>
+    <div class="timer-lbl">${isDone?'✅ COMPLETADO':isRun?'En carrera...':hasStarted?'⏸ Pausado':'Listo para salir'}</div>
+  </div>`;
+
+  // progress
+  h += `<div class="pbar"><div class="pfill" style="width:${prog}%"></div></div>`;
+
+  // current segment or done banner
+  if(isDone) {
+    h += `<div class="done-banner">🏆 FINAL: ${fmt(a.splits[TOTAL-1],true)}</div>`;
+  } else if(seg) {
+    h += `<div class="cur-seg ${seg.type}-type">
+      <div>
+        <div class="cseg-num">Segmento ${sc+1} de ${TOTAL}</div>
+        <div class="cseg-name">${seg.name}</div>
+        <div class="cseg-detail">${seg.detail}</div>
+      </div>
+      <div class="cseg-icon">${seg.icon}</div>
+    </div>`;
+  }
+
+  // controls
+  h += '<div class="ctrls">';
+  if(isDone) {
+    h += `<button class="btn-rst" onclick="resetAth(${i})">↺ REINICIAR</button>`;
+  } else if(!hasStarted) {
+    h += `<button class="btn-go" onclick="doStart(${i})">▶ INICIAR</button>`;
+  } else {
+    const isLast = sc === TOTAL-1;
+    h += `<button class="btn-go ${isLast?'finish':''}" onclick="doSplit(${i})">${isLast?'🏁 TERMINAR':'✓ SPLIT'}</button>`;
+    h += `<button class="btn-pp" onclick="doToggle(${i})">${isRun?'⏸':'▶'}</button>`;
+  }
+  h += '</div>';
+
+  // splits list (reversed: newest first)
+  if(sc>0) {
+    h += '<div class="splits-sec"><div class="splits-hdr">Splits completados</div><div class="splits-list">';
+    for(let j=sc-1;j>=0;j--) {
+      const s = SEGS[j];
+      const cum = a.splits[j];
+      const seg_t = j===0 ? cum : cum - a.splits[j-1];
+      h += `<div class="sitem ${s.type}-type">
+        <div class="snum">${j+1}</div>
+        <div style="flex:1"><div class="sname">${s.icon} ${s.name}</div><div class="sdetail">${s.detail}</div></div>
+        <div><div class="st">${fmt(seg_t,true)}</div><div class="stc">${fmt(cum,true)} acum.</div></div>
+      </div>`;
+    }
+    h += '</div></div>';
+  }
+
+  document.getElementById('race-body').innerHTML = h;
+}
+
+// ─── TIMER ACTIONS ───────────────────────────────
+function doStart(i) {
+  const a = S.athletes[i]; a.t0 = Date.now(); a.running = true; renderRace();
+}
+
+function doToggle(i) {
+  const a = S.athletes[i];
+  if(a.running) { a.ms += Date.now()-a.t0; a.t0=null; a.running=false; }
+  else          { a.t0 = Date.now(); a.running=true; }
+  renderRace();
+}
+
+function doSplit(i) {
+  const a = S.athletes[i];
+  const el = elapsed(a);
+  a.splits.push(el);
+  if(a.splits.length===TOTAL) {
+    a.ms=el; a.running=false; a.t0=null; a.done=true;
+  }
+  rebuildTabs(); renderRace();
+}
+
+function resetAth(i) {
+  if(!confirm('¿Reiniciar a '+S.athletes[i].name+'?')) return;
+  const nm = S.athletes[i].name;
+  S.athletes[i] = makeAth(nm);
+  rebuildTabs(); renderRace();
+}
+
+// ─── TICK ────────────────────────────────────────
+function tick() {
+  const i = S.cur, a = S.athletes[i];
+  if(!a.running) return;
+  const el = document.getElementById('td-'+i);
+  if(el) el.textContent = fmt(elapsed(a));
+}
+
+// ─── RESULTS ─────────────────────────────────────
+function renderResults() {
+  document.getElementById('res-sub').textContent = fmtDate(S.date)||'Sin fecha';
+  const ranked = S.athletes.map((a,i)=>({...a,i,total:a.done?a.splits[TOTAL-1]:Infinity})).sort((a,b)=>a.total-b.total);
+  const done = ranked.filter(a=>a.done);
+  let h = '';
+
+  // Podium
+  if(done.length>0) {
+    const p=[done[0],done[1]||null,done[2]||null];
+    h += `<div class="podium">`;
+    h += p[1]
+      ? `<div class="pspot p2"><div class="pmed">🥈</div><div class="pname">${p[1].name}</div><div class="ptime">${fmt(p[1].total,true)}</div></div>`
+      : `<div class="pspot p2" style="opacity:.15"><div class="pmed">🥈</div></div>`;
+    h += `<div class="pspot p1"><div class="pmed">🥇</div><div class="pname">${p[0].name}</div><div class="ptime">${fmt(p[0].total,true)}</div></div>`;
+    h += p[2]
+      ? `<div class="pspot p3"><div class="pmed">🥉</div><div class="pname">${p[2].name}</div><div class="ptime">${fmt(p[2].total,true)}</div></div>`
+      : `<div class="pspot p3" style="opacity:.15"><div class="pmed">🥉</div></div>`;
+    h += `</div>`;
+  } else {
+    h += `<div style="padding:20px;text-align:center;color:var(--muted2);font-size:13px">
+      Nadie ha terminado aún. ¡A correr! 🏃</div>`;
+  }
+
+  // Table
+  const medals=['🥇','🥈','🥉'];
+  h += `<table class="rtable"><thead><tr><th>#</th><th>Atleta</th><th style="text-align:right">Tiempo</th><th></th></tr></thead><tbody>`;
+  ranked.forEach((a,r)=>{
+    const ts = a.done ? fmt(a.total,true) : a.splits.length>0 ? 'EN CURSO '+a.splits.length+'/16' : '—';
+    h += `<tr>
+      <td style="font-size:18px">${medals[r]||r+1}</td>
+      <td style="font-size:15px">${a.name}</td>
+      <td class="tcol ${!a.done?'na':''}">${ts}</td>
+      <td><button class="exbtn" onclick="toggleX('x${a.i}')">splits</button></td>
+    </tr>
+    <tr><td colspan="4" style="padding:0">
+      <div class="xpanded" id="x${a.i}">${miniSplits(a)}</div>
+    </td></tr>`;
+  });
+  h += `</tbody></table>`;
+
+  if(S.athletes.every(a=>a.done)) {
+    h += `<button class="btn-save" onclick="saveEv()">💾 GUARDAR EN HISTORIAL</button>`;
+  }
+  h += `<button class="btn-new2" onclick="goNewEvent()">+ NUEVO EVENTO</button>`;
+  document.getElementById('res-body').innerHTML = h;
+}
+
+function toggleX(id) {
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('open');
+}
+
+function miniSplits(a) {
+  if(!a.splits||a.splits.length===0) return `<div style="padding:10px 16px;font-size:12px;color:var(--muted2)">Sin splits registrados</div>`;
+  let h = '<div class="ms-wrap">';
+  for(let j=0;j<a.splits.length;j++) {
+    const seg=SEGS[j], cum=a.splits[j], st=j===0?cum:cum-a.splits[j-1];
+    h += `<div class="ms-row">
+      <div class="ms-n">${j+1}</div>
+      <div class="ms-info">
+        <div class="ms-name">${seg.icon} ${seg.name}</div>
+        <div class="ms-det">${seg.detail}</div>
+      </div>
+      <div class="ms-t">
+        <div class="ms-seg" style="color:${seg.type==='run'?'var(--blue)':'var(--accent)'}">${fmt(st,true)}</div>
+        <div class="ms-cum">${fmt(cum,true)} acum.</div>
+      </div>
+    </div>`;
+  }
+  return h+'</div>';
+}
+
+// ─── HISTORY ─────────────────────────────────────
+function getHist() { try{return JSON.parse(localStorage.getItem('mhyrox'))||[];}catch{return [];} }
+
+function saveEv() {
+  if(!S.athletes.every(a=>a.done)){alert('Aún hay atletas que no han terminado.');return;}
+  const hist = getHist();
+  hist.unshift({id:Date.now(), date:S.date, athletes:S.athletes.map(a=>({name:a.name,splits:a.splits,total:a.splits[TOTAL-1]}))});
+  localStorage.setItem('mhyrox',JSON.stringify(hist));
+  alert('✅ Evento guardado en el historial.');
+}
+
+function renderHistory() {
+  const hist = getHist();
+  const c = document.getElementById('hist-body');
+  if(!hist.length){
+    c.innerHTML=`<div class="empty-state"><div class="empty-icon">🏆</div><div>Aún no hay eventos guardados.</div><div style="margin-top:8px;font-size:12px">Completa un evento y guárdalo desde Resultados.</div></div>`;
+    return;
+  }
+  let h='';
+  hist.forEach((ev,idx)=>{
+    const sorted=[...ev.athletes].sort((a,b)=>a.total-b.total);
+    const medals=['🥇','🥈','🥉'];
+    h+=`<div class="hcard" onclick="showHistDet(${idx})">
+      <button class="btn-del" onclick="event.stopPropagation();delEv(${idx})">🗑</button>
+      <div class="hdate">${fmtDate(ev.date)||'Sin fecha'}</div>
+      ${sorted.map((a,r)=>`<div class="hath ${r===0?'r1':''}">
+        <div class="hath-name">${medals[r]||''} ${a.name}</div>
+        <div class="hath-time">${fmt(a.total,true)}</div>
+      </div>`).join('')}
+      <div class="hcard-footer">Toca para ver splits completos</div>
+    </div>`;
+  });
+  c.innerHTML=h;
+}
+
+function showHistDet(idx) {
+  const ev = getHist()[idx]; if(!ev) return;
+  const sorted=[...ev.athletes].sort((a,b)=>a.total-b.total);
+  const medals=['🥇','🥈','🥉'];
+  let h=`<div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><div class="mtitle">MINI HYROX</div><div class="msub">${fmtDate(ev.date)||'Sin fecha'}</div></div>
+    <button class="mclose" onclick="closeMod()">✕</button>
+  </div>`;
+  sorted.forEach((a,r)=>{
+    h+=`<div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid var(--border)">
+        <div style="font-family:var(--font-d);font-size:22px;color:${r===0?'var(--accent)':'var(--text)'}">${medals[r]||''} ${a.name}</div>
+        <div style="font-family:var(--font-m);font-size:18px;color:var(--accent)">${fmt(a.total,true)}</div>
+      </div>
+      ${miniSplits(a)}
+    </div>`;
+  });
+  document.getElementById('mbox').innerHTML=h;
+  document.getElementById('movl').classList.add('open');
+}
+
+function closeMod(e) {
+  if(!e||e.target===document.getElementById('movl'))
+    document.getElementById('movl').classList.remove('open');
+}
+
+function delEv(idx) {
+  if(!confirm('¿Eliminar este evento?')) return;
+  const h=getHist(); h.splice(idx,1);
+  localStorage.setItem('mhyrox',JSON.stringify(h));
+  renderHistory();
+}
+
+function goNewEvent() {
+  if(!confirm('¿Iniciar nuevo evento? Los datos no guardados se perderán.')) return;
+  if(ticker) clearInterval(ticker);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('setup').classList.add('active');
+}
+
+// ─── INIT ────────────────────────────────────────
+document.getElementById('ev-date').valueAsDate = new Date();
+
+// ─── PWA: Inline Manifest ─────────────────────────
+(function(){
+  const manifest = {
+    name: 'Mini Hyrox Casero',
+    short_name: 'Mini Hyrox',
+    description: 'Race tracker para Mini Hyrox casero',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#080808',
+    theme_color: '#080808',
+    orientation: 'portrait',
+    icons: [
+      { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23080808'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='120'%3E🏋️%3C/text%3E%3C/svg%3E", sizes: '192x192', type: 'image/svg+xml' },
+      { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23080808'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='320'%3E🏋️%3C/text%3E%3C/svg%3E", sizes: '512x512', type: 'image/svg+xml' }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+})();
+
+// ─── PWA: Service Worker ──────────────────────────
+if('serviceWorker' in navigator) {
+  const sw = `
+const CACHE = 'mini-hyrox-v1';
+self.addEventListener('install', e => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.open(CACHE).then(cache =>
+      cache.match(e.request).then(cached => {
+        if (cached) return cached;
+        return fetch(e.request).then(res => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            cache.put(e.request, res.clone());
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    )
+  );
+});`;
+  const blob = new Blob([sw], {type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob))
+    .catch(()=>{});
+}
+</script>
+</body>
+</html>
